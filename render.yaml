@@ -3,7 +3,7 @@ services:
     name: electromanage
     runtime: node
     plan: free
-    buildCommand: cd backend && npm install && cd ../frontend && npm install && npm run build
+    buildCommand: cd backend && npm install --omit=dev && cd ../frontend && npm install --include=dev && npm run build
     startCommand: cd backend && npm start
     healthCheckPath: /api/health
     envVars:
