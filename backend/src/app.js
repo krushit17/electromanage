@@ -48,21 +48,28 @@ export function createApp() {
   );
 
   const allowedOrigins = env.clientUrl.split(',').map((origin) => origin.trim());
+  if (process.env.RENDER_EXTERNAL_URL) {
+    allowedOrigins.push(process.env.RENDER_EXTERNAL_URL.trim());
+  }
   const localLanRegex =
     /^https?:\/\/(localhost|127\.0\.0\.1|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})(:\d+)?$/;
 
   app.use(
-    cors({
-      origin(origin, callback) {
-        if (!origin || allowedOrigins.includes(origin)) {
-          return callback(null, true);
-        }
-        if (env.nodeEnv !== 'production' && localLanRegex.test(origin)) {
-          return callback(null, true);
-        }
-        return callback(new Error(`CORS blocked origin: ${origin}`));
-      },
-      credentials: true,
+    cors((req, callback) => {
+      const origin = req.header('Origin');
+      const host = req.get('host');
+      const selfOrigin = host ? `${req.protocol}://${host}` : '';
+
+      const isAllowed =
+        !origin ||
+        origin === selfOrigin ||
+        allowedOrigins.includes(origin) ||
+        (env.nodeEnv !== 'production' && localLanRegex.test(origin));
+
+      if (isAllowed) {
+        return callback(null, { origin: true, credentials: true });
+      }
+      return callback(new Error(`CORS blocked origin: ${origin}`));
     })
   );
 
