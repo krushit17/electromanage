@@ -2,6 +2,7 @@ services:
   - type: web
     name: electromanage
     runtime: node
+    plan: free
     buildCommand: cd backend && npm install && cd ../frontend && npm install && npm run build
     startCommand: cd backend && npm start
     healthCheckPath: /api/health
