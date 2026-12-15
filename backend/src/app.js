@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { env } from './config/env.js';
@@ -34,6 +35,15 @@ export function createApp() {
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'"],
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          imgSrc: ["'self'", 'data:', 'blob:', 'https:', 'http:'],
+          connectSrc: ["'self'", 'https:', 'http:'],
+        },
+      },
     })
   );
 
@@ -85,6 +95,21 @@ export function createApp() {
   app.use('/api/expenses', expenseRoutes);
   app.use('/api/reports', reportRoutes);
   app.use('/api/settings', settingsRoutes);
+
+  // Serve built React frontend in single-service production deployments (e.g. Render)
+  const frontendDistPath = path.resolve(__dirname, '../../frontend/dist');
+  if (
+    (env.nodeEnv === 'production' || process.env.SERVE_FRONTEND === 'true') &&
+    fs.existsSync(frontendDistPath)
+  ) {
+    app.use(express.static(frontendDistPath));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
+        return next();
+      }
+      return res.sendFile(path.join(frontendDistPath, 'index.html'));
+    });
+  }
 
   // Centralized 404 & error handlers
   app.use(notFoundHandler);

@@ -16,10 +16,11 @@ export function signOwnerToken(user) {
 
 export function getCookieOptions() {
   const isProd = env.nodeEnv === 'production';
+  const sameOriginProd = process.env.SERVE_FRONTEND === 'true';
   return {
     httpOnly: true,
     secure: isProd,
-    sameSite: isProd ? 'none' : 'lax',
+    sameSite: isProd && !sameOriginProd ? 'none' : 'lax',
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     path: '/',
   };

@@ -1,19 +1,24 @@
 services:
   - type: web
-    name: electromanage-api
+    name: electromanage
     runtime: node
-    rootDir: backend
-    buildCommand: npm install
-    startCommand: npm start
+    buildCommand: cd backend && npm install && cd ../frontend && npm install && npm run build
+    startCommand: cd backend && npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
       - key: PORT
         value: 5001
+      - key: SERVE_FRONTEND
+        value: "true"
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET
         generateValue: true
-      - key: CLIENT_URL
+      - key: OWNER_NAME
+        value: Shop Owner
+      - key: OWNER_EMAIL
+        value: owner@electromanage.local
+      - key: OWNER_PASSWORD
         sync: false
